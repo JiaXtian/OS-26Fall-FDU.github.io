@@ -15,7 +15,7 @@ next: false
 - **2026 年 10 月 29 日** [Lab2 · Process (Kernel Part)](./lab/lab2.md) 发布🎉
 - **2026 年 11 月 13 日** [Lab3 · Process (User Part)](./lab/lab3.md) 发布🎉
 - **2026 年 11 月 24 日** [Lab4 · VirtIO Driver](./lab/lab4.md) 发布🎉
-- **2026 年 12 月 3 日** [Lab5 · Logging File System](./lab/lab5.md) 发布上线🎉（实验周期：2 周，DDL：2026 年 12 月 17 日（周四）23:59）
+- **2026 年 12 月 3 日** [Lab5 · Logging File System](./lab/lab5.md) 发布🎉
 
 ## 整体实验目标
 

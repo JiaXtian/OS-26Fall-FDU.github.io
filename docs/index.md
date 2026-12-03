@@ -15,6 +15,7 @@ next: false
 - **2026 年 10 月 29 日** [Lab2 · Process (Kernel Part)](./lab/lab2.md) 发布🎉
 - **2026 年 11 月 13 日** [Lab3 · Process (User Part)](./lab/lab3.md) 发布🎉
 - **2026 年 11 月 24 日** [Lab4 · VirtIO Driver](./lab/lab4.md) 发布🎉
+- **2026 年 12 月 3 日** [Lab5 · Logging File System](./lab/lab5.md) 发布上线🎉（实验周期：2 周，DDL：2026 年 12 月 17 日（周四）23:59）
 
 ## 整体实验目标
 
@@ -38,7 +39,7 @@ next: false
 
 ## 实验安排
 
-下表为 13 周的相对进度安排：
+下表为 14 周的相对进度安排：
 
 | 实验 | 内容 | 周期 | 相对进度 | 状态 |
 | --- | --- | --- | --- | --- |
@@ -47,8 +48,8 @@ next: false
 | [Lab2 · Process (Kernel Part)](./lab/lab2.md) | 实现内核态的进程管理 | 2 周 | 第 4–5 周 | 已发布 |
 | [Lab3 · Process (User Part)](./lab/lab3.md) | 实现用户态页表和上下文切换机制 | 2 周 | 第 6–7 周 | 已发布 |
 | [Lab4 · VirtIO Driver](./lab/lab4.md) | 初始化块设备驱动 | 1 周 | 第 8 周 | 已发布 |
-| Lab5 · Logging File System | 实现磁盘管理与块缓存 | 1 周 | 第 9 周 | 待发布 |
-| Lab6 · Inode-based FS | 实现基于 Inode 的文件系统 | 2 周 | 第 10–11 周 | 待发布 |
-| LabFinal | 实现 Pipe、Console、ELF 加载等功能，最终启动 shell | 2 周 | 第 12–13 周 | 待发布 |
+| [Lab5 · Logging File System](./lab/lab5.md) | 实现磁盘管理与块缓存 | 2 周 | 第 9–10 周 | 已发布 |
+| Lab6 · Inode-based FS | 实现基于 Inode 的文件系统 | 2 周 | 第 11–12 周 | 待发布 |
+| LabFinal | 实现 Pipe、Console、ELF 加载等功能，最终启动 shell | 2 周 | 第 13–14 周 | 待发布 |
 
 #### 课程实验计划按上述顺序推进，后续实验会依赖前序实现。请务必保存本地代码与测试记录！

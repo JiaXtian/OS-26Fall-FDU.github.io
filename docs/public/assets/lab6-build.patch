@@ -1,0 +1,35 @@
+diff --git a/src/fs/block_device.c b/src/fs/block_device.c
+index 9a3f075..1ab26f5 100755
+--- a/src/fs/block_device.c
++++ b/src/fs/block_device.c
+@@ -1 +1,2 @@
++#include <common/string.h>
+ #include <driver/virtio.h>
+diff --git a/src/fs/inode.c b/src/fs/inode.c
+index 84c0341..420e47a 100755
+--- a/src/fs/inode.c
++++ b/src/fs/inode.c
+@@ -109,4 +109,5 @@ static Inode* inode_get(usize inode_no) {
+     ASSERT(inode_no < sblock->num_inodes);
+-    _acquire_spinlock(&lock);
++    acquire_spinlock(&lock);
+     // TODO
++    release_spinlock(&lock);
+     return NULL;
+diff --git a/src/fs/test/mock/printk.cpp b/src/fs/test/mock/printk.cpp
+index 6ee18be..a77e2e8 100755
+--- a/src/fs/test/mock/printk.cpp
++++ b/src/fs/test/mock/printk.cpp
+@@ -1,3 +1,9 @@
+-__asm(".globl printk\n"
+-      "printk:\n"
+-      "b printf");
++#include <cstdarg>
++#include <cstdio>
++
++extern "C" void printk(const char *fmt, ...) {
++    va_list args;
++    va_start(args, fmt);
++    std::vprintf(fmt, args);
++    va_end(args);
++}

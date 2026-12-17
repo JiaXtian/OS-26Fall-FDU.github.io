@@ -50,7 +50,7 @@ git commit -m "Resolve lab6 merge conflicts"
 | `src/fs/test/CMakeLists.txt` | 保留新启用的 `inode_test` 和原有的 `cache_test` 两个目标。 |
 | `src/fs/test/mock/block_device.hpp` | 位图覆盖 `num_blocks` 个块，含元数据区。保留本次修正。 |
 
-**建议先按第 5 节编译一次。** 遇到 `b printf` 或 `_acquire_spinlock` 报错时，见第 5.1 节。第一周可先完成分配、共享、同步和小文件读写，第二周再完成间接块、目录、回收和回归测试。
+**建议先按第 5.1 节检查框架并编译一次。** 第一周可先完成分配、共享、同步和小文件读写，第二周再完成间接块、目录、回收和回归测试。
 
 ## 2. 从文件名找到数据块
 
@@ -73,11 +73,15 @@ git commit -m "Resolve lab6 merge conflicts"
 `src/fs/defines.h` 规定每块 512 字节，每个 `InodeEntry` 占 64 字节，因此一块放 8 条记录。编号 0 保留，根目录编号 `ROOT_INODE_NO` 为 1，有效编号满足 `0 < inode_no < sblock->num_inodes`。**0 号槽仍占空间**，计算时直接使用编号。
 
 ```c
-block_no = sblock->inode_start + inode_no / INODE_PER_BLOCK;
-slot     = inode_no % INODE_PER_BLOCK;
+#include <fs/inode.h>
+
+void lab6_location(const SuperBlock *sb, usize ino, usize *block_no, usize *slot) {
+    *block_no = sb->inode_start + ino / INODE_PER_BLOCK;
+    *slot = ino % INODE_PER_BLOCK;
+}
 ```
 
-例如，Mock 超级块的 `inode_start` 为 200。7 号 inode 位于块 200 的槽 7，8 号位于块 201 的槽 0，17 号位于块 202 的槽 1，距块首 64 字节。可直接使用 `inode.c` 中的 `to_block_no` 和 `get_entry`。更新 17 号时，同一块中的其他记录必须保持原样。
+上例假定编号有效，两个输出指针可写。Mock 的 `inode_start` 为 200。7 号在块 200 的槽 7，8 号在块 201 的槽 0，17 号在块 202 的槽 1，距块首 64 字节。实现时直接用 `inode.c` 的 `to_block_no` 和 `get_entry` 即可。更新同一块中的一条记录时要保留其他记录。
 
 > [!important]
 > `init_inodes(sblock, cache)` 已保存传入的超级块和块缓存。Lab 5 的调用示例使用全局对象 `bcache.acquire(...)`，这里应使用传入的指针 `cache->acquire(...)`。Mock 有自己的布局和设备。在 inode 层不要写死 200，不要加第二分区的起始 LBA，也不要直接调用 `virtio_blk_rw`。
@@ -148,17 +152,22 @@ slot     = inode_no % INODE_PER_BLOCK;
 
 每轮拷贝前，先比较剩余字节数和当前块剩余空间。例如偏移为 510、请求为 5 字节时，两轮应分别拷贝 2 和 3 字节。再用第 2.3 节的例子检查换块时是否同时切换了寻址方式。
 
-下面是第 2.3 节示例中上层调用者的一次写入。假定 `ino` 是已经查到的有效文件编号，`data` 含 4 字节，文件原长 6144 字节，`cache` 是初始化时传入的块缓存。注意区分解锁、放回引用和提交事务的时机。
+下面是第 2.3 节的上层调用示例。假定 `init_inodes` 已用同一个 `cache` 初始化，`ino` 指向仍有硬链接、长度为 6144 字节的普通文件，`data` 至少有 4 字节。这个例子没有并发删除或截断。它演示调用顺序，无需加入 `inode.c`。
 
 ```c
-OpContext ctx;
-cache->begin_op(&ctx);
-Inode *p = inodes.get(ino);
-inodes.lock(p);
-usize written = inodes.write(&ctx, p, data, 6142, 4);
-inodes.unlock(p);
-inodes.put(&ctx, p);
-cache->end_op(&ctx);
+#include <fs/inode.h>
+
+usize lab6_write_example(const BlockCache *cache, usize ino, u8 data[4]) {
+    OpContext ctx;
+    cache->begin_op(&ctx);
+    Inode *p = inodes.get(ino);
+    inodes.lock(p);
+    usize written = inodes.write(&ctx, p, data, 6142, 4);
+    inodes.unlock(p);
+    inodes.put(&ctx, p);
+    cache->end_op(&ctx);
+    return written;
+}
 ```
 
 > [!warning]
@@ -194,18 +203,16 @@ cache->end_op(&ctx);
 
 ### 5.1 检查编译环境与框架接口
 
-沿用 Lab 5 的 Linux 环境。在代码仓库根目录执行以下命令。Mock 程序在宿主机运行，使用原生 GNU GCC/G++，无需启动 QEMU 或准备 SD 卡镜像。
+沿用 Lab 5 的 Ubuntu 环境，使用宿主机原生 GNU GCC/G++。Mock 测试无需 QEMU 或启动盘。以下命令都从内核仓库根目录执行。
+
+**先检查框架。** 如果使用的是原始 `lab6` 框架（`d0eb3f1`），可下载[编译兼容补丁](https://jiaxtian.github.io/OS-26Fall-FDU.github.io/assets/lab6-build.patch)，将文件保存到仓库根目录的上一级。仅在尚未修改下列三处时执行这两条命令，第一条检查成功后再执行第二条。
 
 ```shell
-uname -m
-cmake -S src/fs/test -B src/fs/test/build \
-  -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
-cmake --build src/fs/test/build --target inode_test cache_test
+git apply --check ../lab6-build.patch
+git apply ../lab6-build.patch
 ```
 
-切换到 Lab 6 后要重新配置 CMake。若找不到 `inode_test` 目标，先检查当前分支和 `src/fs/test/CMakeLists.txt`。若旧构建目录曾用其他编译器配置，备份日志后重新生成该目录。
-
-**框架兼容性检查。** 若你已在前序实验处理过下列问题，保留有效的修正即可。
+如果已在 Lab 5 中修正过部分文件，或检查未通过，请按下列说明逐项核对，保留自己的实现。无需重复应用补丁。
 
 - 若链接时提示 `undefined reference to '_acquire_spinlock'`，检查 `inode_get`。按 `src/common/spinlock.h` 使用 `acquire_spinlock(&lock)` 和 `release_spinlock(&lock)`，检查每条返回路径。不要重复加锁。
 - 若 `src/fs/block_device.c` 报 `memcpy` 未声明，在文件开头包含 `#include <common/string.h>`。
@@ -223,12 +230,20 @@ extern "C" void printk(const char *fmt, ...) {
 }
 ```
 
-修改后重新执行构建命令。能生成测试程序只说明编译、链接已完成，仍需实现第 3 节的各项功能。
+**重新配置并构建。** 切换分支后重新运行 CMake，确保生成了新增的 `inode_test` 目标。若旧构建目录用过其他编译器，备份日志后重新生成该目录。
+
+```shell
+cmake -S src/fs/test -B src/fs/test/build \
+  -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+cmake --build src/fs/test/build --target inode_test cache_test
+```
+
+框架保留了第 3 节的 TODO。仅完成编译修正时，`init` 可能通过，`alloc` 仍会失败。
 
 ### 5.2 检查 inode 层
 
 ```shell
-./src/fs/test/build/inode_test
+cmake -E chdir src/fs/test/build stdbuf -oL ./inode_test
 ```
 
 `src/fs/test/inode_test.cpp` 使用 `mock/cache.hpp` 提供的块缓存，检查内存中的改动和 `end_op` 后的磁盘状态。按下面的顺序定位首个失败用例。
@@ -249,10 +264,12 @@ extern "C" void printk(const char *fmt, ...) {
 ### 5.3 回归 Lab 5 的块缓存
 
 ```shell
-./src/fs/test/build/cache_test
+cmake -E chdir src/fs/test/build stdbuf -oL ./cache_test
 ```
 
-这次运行的是你实现的 `cache.c`，下层块设备由 Mock 提供。按 [Lab 5 的测试说明](./lab5.md) 核对最后一行 `(info) OK: 23 tests passed.`。`overflow`、`alloc` 等用例会主动触发异常，应结合各项结果和最终汇总判断。分别保留两组测试的完整输出。
+这次运行的是你实现的 `cache.c`，下层块设备由 Mock 提供。崩溃测试会写入工作目录下的 `sd.img`。上面的命令把它留在测试构建目录内，`stdbuf -oL` 可避免重定向日志时因 `fork` 重复输出。
+
+按 [Lab 5 的测试说明](./lab5.md) 核对最后一行 `(info) OK: 23 tests passed.`。`overflow`、`alloc` 等用例会主动触发异常，应结合各项结果和最终汇总判断。分别保留两组测试的完整输出。
 
 > [!info]
 > 两组测试分别覆盖 inode 层和块缓存层。它们没有将两个真实实现串起来，也没有验证磁盘分区偏移、VirtIO 中断或内核调度。本实验无需在 QEMU 中挂载文件系统。后续接入真实磁盘时，还需把 Lab 4 解析出的分区起点用于块设备层，读取分区内的超级块，并在访问根 inode 前完成日志恢复。

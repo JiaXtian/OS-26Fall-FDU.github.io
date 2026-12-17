@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="390" viewBox="0 0 980 390" role="img" aria-labelledby="title desc">
+  <title id="title">从目录项 alice 到直接块与一级间接块</title>
+  <desc id="desc">目录项 alice 指向 17 号 inode。在偏移 6142 处写入四字节，前两个字节落入直接块 1102，后两个字节经索引块 1350 落入数据块 1091。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#44566a"/></marker>
+    <style>
+      text { font-family: Arial, 'Noto Sans SC', 'Microsoft YaHei', sans-serif; fill:#24354b; font-size:20px }
+      .head { font-weight:600; font-size:21px }
+      .code { font-family:Consolas, 'Liberation Mono', monospace; font-size:19px }
+      .note { font-size:18px; fill:#425772 }
+      .edge { fill:none; stroke:#44566a; stroke-width:2; marker-end:url(#arrow) }
+      .record { fill:#f1f6fb; stroke:#7196b7; stroke-width:1.6 }
+      .data { fill:#eff8f3; stroke:#528c79; stroke-width:1.6 }
+    </style>
+  </defs>
+  <rect width="980" height="390" rx="10" fill="white"/>
+  <g text-anchor="middle">
+    <rect class="record" x="12" y="96" width="180" height="118" rx="6"/>
+    <text class="head" x="102" y="129">父目录的目录项</text>
+    <text class="code" x="102" y="164">"alice"</text>
+    <text class="code" x="102" y="193">inode_no = 17</text>
+    <rect class="record" x="234" y="36" width="230" height="256" rx="6"/>
+    <text class="head" x="349" y="70">17 号 InodeEntry</text>
+    <path d="M234 90H464 M234 155H464 M234 220H464" stroke="#93aec7" fill="none"/>
+    <text class="code" x="349" y="129">num_bytes = 6146</text>
+    <text class="code" x="349" y="194">addrs[11] = 1102</text>
+    <text class="code" x="349" y="261">indirect = 1350</text>
+    <rect class="record" x="506" y="211" width="200" height="87" rx="6"/>
+    <text class="head" x="606" y="243">索引块 1350</text>
+    <text class="code" x="606" y="276">addrs[0] = 1091</text>
+    <rect class="data" x="756" y="36" width="212" height="119" rx="6"/>
+    <text class="head" x="862" y="69">数据块 1102</text>
+    <text class="note" x="862" y="103">块内偏移 510、511</text>
+    <rect x="776" y="119" width="172" height="17" fill="#d4e8de"/>
+    <rect x="912" y="119" width="36" height="17" fill="#1d765d"/>
+    <rect class="data" x="756" y="210" width="212" height="119" rx="6"/>
+    <text class="head" x="862" y="243">数据块 1091</text>
+    <text class="note" x="862" y="277">块内偏移 0、1</text>
+    <rect x="776" y="293" width="172" height="17" fill="#d4e8de"/>
+    <rect x="776" y="293" width="36" height="17" fill="#1d765d"/>
+    <text class="note" x="609" y="87">文件偏移 6142、6143</text>
+    <text class="note" x="606" y="329">文件偏移 6144、6145</text>
+    <text class="note" x="490" y="374">深绿色标出本次写入的 4 个字节，色块宽度仅作示意。</text>
+  </g>
+  <path class="edge" d="M192 155H232"/>
+  <path class="edge" d="M464 187H488V108H754"/>
+  <path class="edge" d="M464 254H504"/>
+  <path class="edge" d="M706 267H754"/>
+</svg>

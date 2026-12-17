@@ -48,7 +48,8 @@ function nav(): DefaultTheme.NavItem[] {
     { text: 'Lab2', link: '/lab/lab2' },
     { text: 'Lab3', link: '/lab/lab3' },
     { text: 'Lab4', link: '/lab/lab4' },
-    { text: 'Lab5', link: '/lab/lab5' }
+    { text: 'Lab5', link: '/lab/lab5' },
+    { text: 'Lab6', link: '/lab/lab6' }
   ]
 }
 
@@ -62,6 +63,7 @@ function sidebarGuide(): DefaultTheme.Sidebar {
       { text: 'Lab 3: Process (User Part)', link: '/lab/lab3' },
       { text: 'Lab 4: VirtIO Driver', link: '/lab/lab4' },
       { text: 'Lab 5: Logging File System', link: '/lab/lab5' },
+      { text: 'Lab 6: Inode-based File System', link: '/lab/lab6' },
     ] },
   ]
 }
